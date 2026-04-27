@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Прайс-калькулятор</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fs: 15px;
+  --accent: #3d7a4f;
+  --accent-light: #eaf4ee;
+  --accent2: #c47a1e;
+  --accent2-light: #fdf3e3;
+  --bg: #f5f3ee;
+  --card: #ffffff;
+  --border: #e0dbd0;
+  --text: #1e1c18;
+  --muted: #7a7265;
+  --disc: #2d6e40;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:var(--fs)}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding-bottom:40px;
+}
+.topbar{
+  background:var(--accent);
+  padding:14px 16px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;top:0;z-index:10;
+  box-shadow:0 2px 8px rgba(0,0,0,0.12);
+}
+.topbar-title{
+  font-family:'Montserrat',sans-serif;
+  font-size:1.15rem;
+  font-weight:800;
+  color:#fff;
+  letter-spacing:-0.02em;
+}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.lang-toggle{display:flex;border-radius:20px;overflow:hidden;border:1.5px solid rgba(255,255,255,0.35)}
+.lang-toggle button{
+  padding:4px 12px;
+  font-size:0.78rem;
+  font-weight:700;
+  font-family:'Nunito',sans-serif;
+  border:none;background:transparent;
+  color:rgba(255,255,255,0.65);cursor:pointer;
+  transition:all .2s;
+}
+.lang-toggle button.active{background:rgba(255,255,255,0.25);color:#fff}
+
+.scale-bar{
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  padding:8px 16px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.scale-label{font-size:0.8rem;color:var(--muted);min-width:82px}
+.scale-bar input[type=range]{flex:1;accent-color:var(--accent);height:4px}
+.scale-val{font-size:0.8rem;font-weight:700;color:var(--accent);min-width:36px;text-align:right}
+
+.content{padding:14px 12px;max-width:520px;margin:0 auto}
+
+.section-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:18px 0 10px;
+}
+.section-icon{
+  width:32px;height:32px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+  flex-shrink:0;
+}
+.section-icon.green{background:var(--accent-light)}
+.section-icon.amber{background:var(--accent2-light)}
+.section-title{
+  font-family:'Montserrat',sans-serif;
+  font-size:0.95rem;
+  font-weight:800;
+  color:var(--text);
+  letter-spacing:-0.01em;
+}
+
+.card{
+  background:var(--card);
+  border-radius:16px;
+  border:1px solid var(--border);
+  overflow:hidden;
+  margin-bottom:8px;
+}
+.item{
+  padding:12px 14px;
+  border-bottom:1px solid var(--border);
+}
+.item:last-child{border-bottom:none}
+.item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.item-info{flex:1}
+.item-name{font-size:0.92rem;font-weight:700;color:var(--text);line-height:1.3}
+.item-price-hint{font-size:0.75rem;color:var(--muted);margin-top:2px}
+.item-total{font-size:0.92rem;font-weight:700;color:var(--accent);white-space:nowrap;padding-top:2px}
+.item-bottom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qty-row{display:flex;align-items:center;gap:6px}
+.qty-btn{
+  width:30px;height:30px;border-radius:10px;
+  border:1.5px solid var(--border);
+  background:#fff;color:var(--text);
+  font-size:1.1rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.qty-btn:active{background:var(--accent-light)}
+.qty-inp{
+  width:48px;height:30px;border-radius:10px;
+  border:1.5px solid var(--border);
+  text-align:center;font-size:0.9rem;font-weight:700;
+  font-family:'Nunito',sans-serif;
+  background:#fafaf8;color:var(--text);
+}
+.qty-inp:focus{outline:2px solid var(--accent);border-color:transparent}
+.bundles{display:flex;gap:5px;flex-wrap:wrap}
+.bundle-btn{
+  font-size:0.72rem;font-weight:700;
+  padding:4px 9px;border-radius:20px;
+  border:1.5px solid var(--border);
+  background:#fafaf8;color:var(--muted);
+  cursor:pointer;
+  transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.bundle-btn:active{background:var(--accent-light);border-color:var(--accent);color:var(--accent)}
+
+.wholesale-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--accent-light);
+  color:var(--disc);
+  border-radius:8px;
+  padding:5px 10px;
+  font-size:0.78rem;font-weight:700;
+  margin:6px 0 2px;
+}
+.wholesale-badge.hidden{display:none}
+
+.total-card{
+  background:var(--card);
+  border-radius:20px;
+  border:1px solid var(--border);
+  padding:16px;
+  margin-top:16px;
+}
+.total-line{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:5px 0;
+  border-bottom:1px solid var(--border);
+  font-size:0.88rem;
+}
+.total-line:last-of-type{border-bottom:none}
+.total-line span:first-child{color:var(--muted)}
+.total-line span:last-child{font-weight:700;color:var(--text)}
+.disc-line{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:5px 0;border-bottom:1px solid var(--border);
+  font-size:0.88rem;
+}
+.disc-line span:first-child{color:var(--disc)}
+.disc-line span:last-child{font-weight:700;color:var(--disc)}
+.grand-line{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding-top:12px;margin-top:6px;
+  border-top:2px solid var(--border);
+}
+.grand-label{font-family:'Montserrat',sans-serif;font-size:1rem;font-weight:800;color:var(--text)}
+.grand-val{font-family:'Montserrat',sans-serif;font-size:1.5rem;font-weight:800;color:var(--accent)}
+
+.reset-btn{
+  width:100%;margin-top:10px;padding:13px;
+  border-radius:14px;border:1.5px solid var(--border);
+  background:#fff;
+  font-family:'Nunito',sans-serif;
+  font-size:0.9rem;font-weight:700;
+  color:var(--muted);cursor:pointer;
+  transition:background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.reset-btn:active{background:#fae8e8;color:#c0392b;border-color:#f5b7b1}
+
+.tobacco-section .item-total{color:var(--accent2)}
+.tobacco-section .qty-btn:active{background:var(--accent2-light)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-title" id="mainTitle">Прайс-калькулятор</span>
+  <div class="topbar-right">
+    <div class="lang-toggle">
+      <button class="active" onclick="setLang('ru')">РУС</button>
+      <button onclick="setLang('kk')">ҚАЗ</button>
+    </div>
+  </div>
+</div>
+
+<div class="scale-bar">
+  <span class="scale-label" id="scaleLabel">Размер текста</span>
+  <input type="range" min="12" max="22" value="15" step="1" oninput="setScale(this.value)">
+  <span class="scale-val" id="scaleVal">15px</span>
+</div>
+
+<div class="content">
+
+  <!-- ВЕНИКИ -->
+  <div class="section-header">
+    <div class="section-icon green">🧹</div>
+    <span class="section-title" id="secBroom">ВЕНИКИ</span>
+  </div>
+
+  <div class="card">
+    <!-- Большой качество -->
+    <div class="item">
+      <div class="item-top">
+        <div class="item-info">
+          <div class="item-name" id="lb1">Большой — высокое качество</div>
+          <div class="item-price-hint" id="lb1s">1 200 ₸ / шт. · опт 1 100 ₸</div>
+        </div>
+        <div class="item-total" id="p_b1">0 ₸</div>
+      </div>
+      <div class="item-bottom">
+        <div class="qty-row">
+          <button class="qty-btn" onclick="adj('b1',-1)">−</button>
+          <input class="qty-inp" type="number" id="b1" value="0" min="0" oninput="calc()">
+          <button class="qty-btn" onclick="adj('b1',1)">+</button>
+        </div>
+        <div class="bundles">
+          <button class="bundle-btn" onclick="addBundle('b1',25)">+25</button>
+          <button class="bundle-btn" onclick="addBundle('b1',50)">+50</button>
+        </div>
+      </div>
+    </div>
+    <!-- Большой обычный -->
+    <div class="item">
+      <div class="item-top">
+        <div class="item-info">
+          <div class="item-name" id="lb2">Большой — обычный</div>
+          <div class="item-price-hint" id="lb2s">1 000 ₸ / шт. · опт 900 ₸</div>
+        </div>
+        <div class="item-total" id="p_b2">0 ₸</div>
+      </div>
+      <div class="item-bottom">
+        <div class="qty-row">
+          <button class="qty-btn" onclick="adj('b2',-1)">−</button>
+          <input class="qty-inp" type="number" id="b2" value="0" min="0" oninput="calc()">
+          <button class="qty-btn" onclick="adj('b2',1)">+</button>
+        </div>
+        <div class="bundles">
+          <button class="bundle-btn" onclick="addBundle('b2',25)">+25</button>
+          <button class="bundle-btn" onclick="addBundle('b2',50)">+50</button>
+        </div>
+      </div>
+    </div>
+    <!-- Средний -->
+    <div class="item">
+      <div class="item-top">
+        <div class="item-info">
+          <div class="item-name" id="lb3">Средний</div>
+          <div class="item-price-hint" id="lb3s">1 000 ₸ / шт. · опт 900 ₸</div>
+        </div>
+        <div class="item-total" id="p_b3">0 ₸</div>
+      </div>
+      <div class="item-bottom">
+        <div class="qty-row">
+          <button class="qty-btn" onclick="adj('b3',-1)">−</button>
+          <input class="qty-inp" type="number" id="b3" value="0" min="0" oninput="calc()">
+          <button class="qty-btn" onclick="adj('b3',1)">+</button>
+        </div>
+        <div class="bundles">
+          <button class="bundle-btn" onclick="addBundle('b3',50)">+50</button>
+        </div>
+      </div>
+    </div>
+    <!-- Маленький -->
+    <div class="item">
+      <div class="item-top">
+        <div class="item-info">
+          <div class="item-name" id="lb4">Маленький</div>
+          <div class="item-price-hint" id="lb4s">1 000 ₸ / шт. · опт 900 ₸</div>
+        </div>
+        <div class="item-total" id="p_b4">0 ₸</div>
+      </div>
+      <div class="item-bottom">
+        <div class="qty-row">
+          <button class="qty-btn" onclick="adj('b4',-1)">−</button>
+          <input class="qty-inp" type="number" id="b4" value="0" min="0" oninput="calc()">
+          <button class="qty-btn" onclick="adj('b4',1)">+</button>
+        </div>
+        <div class="bundles">
+          <button class="bundle-btn" onclick="addBundle('b4',30)">+30</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wholesale-badge hidden" id="wholesale_badge">✓ <span id="wbText">Оптовая скидка применена</span></div>
+
+  <!-- ТАБАК -->
+  <div class="tobacco-section">
+    <div class="section-header">
+      <div class="section-icon amber">🌿</div>
+      <span class="section-title" id="secTobacco">ТАБАК</span>
+    </div>
+
+    <div class="card">
+      <!-- Махорка 3 кг -->
+      <div class="item">
+        <div class="item-top">
+          <div class="item-info">
+            <div class="item-name" id="lt1a">Махорка · 3 кг</div>
+            <div class="item-price-hint" id="lt1as">2 700 ₸ за упаковку</div>
+          </div>
+          <div class="item-total" style="color:var(--accent2)" id="p_t1a">0 ₸</div>
+        </div>
+        <div class="item-bottom">
+          <div class="qty-row">
+            <button class="qty-btn" onclick="adj('t1a',-1)">−</button>
+            <input class="qty-inp" type="number" id="t1a" value="0" min="0" oninput="calc()">
+            <button class="qty-btn" onclick="adj('t1a',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Махорка 20 кг -->
+      <div class="item">
+        <div class="item-top">
+          <div class="item-info">
+            <div class="item-name" id="lt1b">Махорка · 20 кг</div>
+            <div class="item-price-hint" id="lt1bs">16 000 ₸ за упаковку</div>
+          </div>
+          <div class="item-total" style="color:var(--accent2)" id="p_t1b">0 ₸</div>
+        </div>
+        <div class="item-bottom">
+          <div class="qty-row">
+            <button class="qty-btn" onclick="adj('t1b',-1)">−</button>
+            <input class="qty-inp" type="number" id="t1b" value="0" min="0" oninput="calc()">
+            <button class="qty-btn" onclick="adj('t1b',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Сигаретный 3 кг -->
+      <div class="item">
+        <div class="item-top">
+          <div class="item-info">
+            <div class="item-name" id="lt2a">Сигаретный · 3 кг</div>
+            <div class="item-price-hint" id="lt2as">3 300 ₸ за упаковку</div>
+          </div>
+          <div class="item-total" style="color:var(--accent2)" id="p_t2a">0 ₸</div>
+        </div>
+        <div class="item-bottom">
+          <div class="qty-row">
+            <button class="qty-btn" onclick="adj('t2a',-1)">−</button>
+            <input class="qty-inp" type="number" id="t2a" value="0" min="0" oninput="calc()">
+            <button class="qty-btn" onclick="adj('t2a',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Сигаретный 20 кг -->
+      <div class="item">
+        <div class="item-top">
+          <div class="item-info">
+            <div class="item-name" id="lt2b">Сигаретный · 20 кг</div>
+            <div class="item-price-hint" id="lt2bs">18 000 ₸ за упаковку</div>
+          </div>
+          <div class="item-total" style="color:var(--accent2)" id="p_t2b">0 ₸</div>
+        </div>
+        <div class="item-bottom">
+          <div class="qty-row">
+            <button class="qty-btn" onclick="adj('t2b',-1)">−</button>
+            <input class="qty-inp" type="number" id="t2b" value="0" min="0" oninput="calc()">
+            <button class="qty-btn" onclick="adj('t2b',1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИТОГО -->
+  <div class="total-card">
+    <div class="total-line"><span id="lbBrooms">Веники</span><span id="sum_brooms">0 ₸</span></div>
+    <div class="disc-line" id="disc_row" style="display:none"><span id="lbDisc">Оптовая скидка (−100 ₸/шт)</span><span id="sum_disc">−0 ₸</span></div>
+    <div class="total-line"><span id="lbTobacco">Табак</span><span id="sum_tobacco">0 ₸</span></div>
+    <div class="grand-line">
+      <span class="grand-label" id="lbTotal">ИТОГО</span>
+      <span class="grand-val" id="grand_total">0 ₸</span>
+    </div>
+  </div>
+
+  <button class="reset-btn" id="resetBtn" onclick="resetAll()">Сбросить всё</button>
+</div>
+
+<script>
+const T = {
+  ru:{
+    mainTitle:'Прайс-калькулятор',
+    scaleLabel:'Размер текста',
+    secBroom:'ВЕНИКИ', secTobacco:'ТАБАК',
+    lb1:'Большой — высокое качество', lb1s:'1 200 ₸ / шт. · опт 1 100 ₸',
+    lb2:'Большой — обычный',          lb2s:'1 000 ₸ / шт. · опт 900 ₸',
+    lb3:'Средний',                     lb3s:'1 000 ₸ / шт. · опт 900 ₸',
+    lb4:'Маленький',                   lb4s:'1 000 ₸ / шт. · опт 900 ₸',
+    lt1a:'Махорка · 3 кг',   lt1as:'2 700 ₸ за упаковку',
+    lt1b:'Махорка · 20 кг',  lt1bs:'16 000 ₸ за упаковку',
+    lt2a:'Сигаретный · 3 кг', lt2as:'3 300 ₸ за упаковку',
+    lt2b:'Сигаретный · 20 кг',lt2bs:'18 000 ₸ за упаковку',
+    lbBrooms:'Веники', lbDisc:'Оптовая скидка (−100 ₸/шт)', lbTobacco:'Табак', lbTotal:'ИТОГО',
+    wbText:'Оптовая скидка применена',
+    resetBtn:'Сбросить всё',
+  },
+  kk:{
+    mainTitle:'Баға калькуляторы',
+    scaleLabel:'Мәтін өлшемі',
+    secBroom:'СЫПЫРТҚЫЛАР', secTobacco:'ТЕМЕКІ',
+    lb1:'Үлкен — жоғары сапа',         lb1s:'1 200 ₸ / дана · көтерме 1 100 ₸',
+    lb2:'Үлкен — қарапайым',           lb2s:'1 000 ₸ / дана · көтерме 900 ₸',
+    lb3:'Орта',                         lb3s:'1 000 ₸ / дана · көтерме 900 ₸',
+    lb4:'Кіші',                         lb4s:'1 000 ₸ / дана · көтерме 900 ₸',
+    lt1a:'Махорка · 3 кг',   lt1as:'2 700 ₸ / қорап',
+    lt1b:'Махорка · 20 кг',  lt1bs:'16 000 ₸ / қорап',
+    lt2a:'Сигарет темекісі · 3 кг',  lt2as:'3 300 ₸ / қорап',
+    lt2b:'Сигарет темекісі · 20 кг', lt2bs:'18 000 ₸ / қорап',
+    lbBrooms:'Сыпыртқылар', lbDisc:'Көтерме жеңілдік (−100 ₸/дана)', lbTobacco:'Темекі', lbTotal:'БАРЛЫҒЫ',
+    wbText:'Көтерме жеңілдік қолданылды',
+    resetBtn:'Тазарту',
+  }
+};
+
+let lang = 'ru';
+
+function setLang(l){
+  lang = l;
+  document.querySelectorAll('.lang-toggle button').forEach((b,i)=>b.classList.toggle('active',i===(l==='ru'?0:1)));
+  const t = T[l];
+  Object.keys(t).forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.textContent = t[id];
+  });
+  calc();
+}
+
+function setScale(v){
+  document.documentElement.style.setProperty('--fs', v+'px');
+  document.getElementById('scaleVal').textContent = v+'px';
+}
+
+function adj(id, d){
+  const el = document.getElementById(id);
+  el.value = Math.max(0, parseInt(el.value||0)+d);
+  calc();
+}
+
+function addBundle(id, n){
+  const el = document.getElementById(id);
+  el.value = parseInt(el.value||0)+n;
+  calc();
+}
+
+function fmt(n){return n.toLocaleString('ru-RU')+' ₸';}
+
+function v(id){return Math.max(0,parseInt(document.getElementById(id).value)||0);}
+
+function calc(){
+  const b1=v('b1'),b2=v('b2'),b3=v('b3'),b4=v('b4');
+  const total_brooms = b1+b2+b3+b4;
+  const wholesale = total_brooms > 5;
+  const disc = wholesale ? 100 : 0;
+
+  const rb1 = b1*1200 - b1*disc;
+  const rb2 = b2*1000 - b2*disc;
+  const rb3 = b3*1000 - b3*disc;
+  const rb4 = b4*1000 - b4*disc;
+  const broom_total = rb1+rb2+rb3+rb4;
+  const broom_disc = disc * total_brooms;
+
+  document.getElementById('p_b1').textContent = fmt(rb1);
+  document.getElementById('p_b2').textContent = fmt(rb2);
+  document.getElementById('p_b3').textContent = fmt(rb3);
+  document.getElementById('p_b4').textContent = fmt(rb4);
+
+  const t1a = v('t1a')*2700;
+  const t1b = v('t1b')*16000;
+  const t2a = v('t2a')*3300;
+  const t2b = v('t2b')*18000;
+  const tobacco_total = t1a+t1b+t2a+t2b;
+
+  document.getElementById('p_t1a').textContent = fmt(t1a);
+  document.getElementById('p_t1b').textContent = fmt(t1b);
+  document.getElementById('p_t2a').textContent = fmt(t2a);
+  document.getElementById('p_t2b').textContent = fmt(t2b);
+
+  document.getElementById('sum_brooms').textContent = fmt(broom_total + broom_disc);
+  const discRow = document.getElementById('disc_row');
+  const wbBadge = document.getElementById('wholesale_badge');
+  if(wholesale && broom_disc > 0){
+    discRow.style.display = 'flex';
+    document.getElementById('sum_disc').textContent = '−'+fmt(broom_disc);
+    wbBadge.classList.remove('hidden');
+  } else {
+    discRow.style.display = 'none';
+    wbBadge.classList.add('hidden');
+  }
+  document.getElementById('sum_tobacco').textContent = fmt(tobacco_total);
+  document.getElementById('grand_total').textContent = fmt(broom_total + tobacco_total);
+}
+
+function resetAll(){
+  ['b1','b2','b3','b4','t1a','t1b','t2a','t2b'].forEach(id=>document.getElementById(id).value=0);
+  calc();
+}
+
+calc();
+</script>
+</body>
+</html>
